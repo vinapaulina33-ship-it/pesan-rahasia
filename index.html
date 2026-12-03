@@ -1,0 +1,236 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Bisik Rahasia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: judul + pemilih tema, form "surat" di kiri, dinding pesan di kanan, pemutar musik menempel di bawah */
+:root{--bg:#eef0fb;--bg2:#fbe9f1;--card:#ffffff;--fg:#221f3a;--mut:#625e80;--line:#d9d7ec;--acc:#5b45d6;--on:#ffffff;
+--disp:'Fraunces',Georgia,serif;--body:'Nunito',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141226;--bg2:#2a1b3a;--card:#201d38;--fg:#f0eeff;--mut:#aaa5cc;--line:#39345c;--acc:#a996ff;--on:#18122e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141226;--bg2:#2a1b3a;--card:#201d38;--fg:#f0eeff;--mut:#aaa5cc;--line:#39345c;--acc:#a996ff;--on:#18122e;color-scheme:dark}
+:root[data-skin="senja"]{--bg:#3b1f4a;--bg2:#a8475a;--card:#4a2a55;--fg:#fff1e6;--mut:#f0c4bd;--line:#7a4a6c;--acc:#ffb45c;--on:#3a1c20;color-scheme:dark}
+:root[data-skin="malam"]{--bg:#070b1f;--bg2:#14224d;--card:#111a39;--fg:#e8eeff;--mut:#9dabd6;--line:#28376a;--acc:#ffe27a;--on:#1c1a05;color-scheme:dark}
+:root[data-skin="sakura"]{--bg:#fff0f4;--bg2:#ffd5e1;--card:#fffafb;--fg:#4a1f33;--mut:#86566a;--line:#f5c3d3;--acc:#c22f66;--on:#ffffff;color-scheme:light}
+:root[data-skin="laut"]{--bg:#d9f4f5;--bg2:#9fd8ea;--card:#f5feff;--fg:#0c3444;--mut:#3f6876;--line:#aadbe4;--acc:#06738a;--on:#ffffff;color-scheme:light}
+:root[data-skin="hutan"]{--bg:#0d1f18;--bg2:#1d4030;--card:#153026;--fg:#e9f7e8;--mut:#a3c6ad;--line:#2d5540;--acc:#c8ee6b;--on:#16240a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);min-height:100vh}
+#bgfill{position:fixed;inset:0;background:linear-gradient(165deg,var(--bg) 30%,var(--bg2));z-index:-2}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:italic 500 clamp(2.4rem,8vw,4rem)/1.05 var(--disp);margin:0;animation:rise .8s both}
+h2{font:600 1.35rem var(--disp);margin:0 0 12px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:.9rem}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;transition:transform .15s}
+button:hover{transform:translateY(-2px)}
+button[aria-pressed="true"],.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.pick{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mut)}
+input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.field{display:grid;gap:4px;margin-bottom:12px;font-weight:600;font-size:.9rem}
+input[type=text],input[type=url],input[type=search],select,textarea{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400;font-size:1rem}
+textarea{resize:vertical;min-height:130px}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#list{display:grid;gap:14px;margin-top:14px}
+.msg{animation:rise .6s both;overflow-wrap:anywhere}
+.msg .to{font:600 1.1rem var(--disp)}
+.msg .text{white-space:pre-wrap;margin:8px 0 12px}
+.msg a{color:var(--acc);font-weight:800}
+#status{min-height:1.5em;margin-top:8px;font-size:.9rem}
+#fly{position:fixed;left:50%;top:60%;width:90px;height:62px;pointer-events:none;opacity:0;z-index:20}
+#fly.go{animation:fly 1.4s cubic-bezier(.4,0,.2,1)}
+@keyframes fly{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{opacity:0;transform:translate(60vw,-80vh) rotate(25deg) scale(.5)}}
+@keyframes rise{from{opacity:.001;transform:translateY(18px)}to{opacity:1;transform:none}}
+.player{position:sticky;bottom:0;margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.player select{width:auto;flex:1 1 180px}
+.eq{display:flex;gap:3px;align-items:flex-end;height:26px}
+.eq i{width:4px;height:6px;background:var(--acc);border-radius:2px}
+.playing .eq i{animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.5s!important}.eq i:nth-child(3){animation-delay:-.2s!important}.eq i:nth-child(4){animation-delay:-.65s!important}
+@keyframes eq{to{height:26px}}
+@media(max-width:760px){.player{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="bgfill"></div><canvas id="fx" aria-hidden="true"></canvas>
+<svg id="fly" viewBox="0 0 90 62" aria-hidden="true"><rect x="2" y="2" width="86" height="58" rx="6" style="fill:var(--card);stroke:var(--acc);stroke-width:3"/><path d="M4 6 45 36 86 6" style="fill:none;stroke:var(--acc);stroke-width:3"/></svg>
+<div class="wrap">
+<header>
+<h1>Bisik Rahasia</h1>
+<p>Sampaikan yang belum sempat terucap, tanpa menulis namamu.</p>
+<div class="themes" id="themes" role="group" aria-label="Pilih tema">
+<label class="pick">Latar <input type="color" id="cbg" value="#243b55"></label>
+<label class="pick">Aksen <input type="color" id="cacc" value="#ff8fab"></label>
+</div>
+</header>
+<main>
+<form class="box" id="form">
+<h2>Tulis pesan</h2>
+<label class="field">Untuk siapa<input type="text" id="to" maxlength="40" required placeholder="Contoh: teman sebangku"></label>
+<label class="field">Pesanmu<textarea id="text" maxlength="500" required placeholder="Tulis di sini..."></textarea></label>
+<label class="field">Lagu pengiring<select id="song"></select></label>
+<div id="custom" hidden>
+<label class="field">Judul lagu dan penyanyi<input type="text" id="stitle" maxlength="80"></label>
+<label class="field">Tautan lagu (YouTube, Spotify, dll.)<input type="url" id="surl" maxlength="300" placeholder="https://"></label>
+</div>
+<div class="row"><span class="mut" id="count">0/500</span><button class="primary" id="send">Kirim anonim</button></div>
+<div id="status" role="status"></div>
+<p class="mut" id="note"></p>
+</form>
+<section style="min-width:0">
+<h2>Dinding pesan</h2>
+<input type="search" id="q" placeholder="Cari nama penerima" aria-label="Cari nama penerima">
+<div id="list"></div>
+</section>
+</main>
+<div class="box player" id="player">
+<button type="button" class="primary" id="play">Putar</button>
+<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<select id="bgm" aria-label="Pilih lagu latar"></select>
+<label class="pick" style="flex:1 1 220px;min-width:0">Lagu dari perangkatmu <input type="file" id="file" accept="audio/*" style="min-width:0;max-width:100%"></label>
+<audio id="audio" loop></audio>
+</div>
+</div>
+<script>
+/* Isi dua baris ini jika web di-hosting sendiri (lihat PANDUAN.md) */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+
+const $ = id => document.getElementById(id), root = document.documentElement;
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---- Tema ---- */
+const SKINS = [["auto","Otomatis"],["senja","Senja"],["malam","Malam"],["sakura","Sakura"],["laut","Laut"],["hutan","Hutan"],["bebas","Warna sendiri"]];
+const VARS = ["--bg","--bg2","--card","--fg","--mut","--line","--acc","--on"];
+let skin = "auto";
+const rgb = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix = (a,b,t) => "#"+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const lum = h => {const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ink = h => lum(h)>.179?"#111111":"#ffffff";
+function setSkin(s){
+  skin = s; VARS.forEach(v=>root.style.removeProperty(v)); root.style.colorScheme="";
+  if(s==="auto") delete root.dataset.skin; else root.dataset.skin=s;
+  if(s==="bebas"){
+    const bg=$("cbg").value, a=$("cacc").value, f=ink(bg), card=mix(bg,f==="#ffffff"?"#000000":"#ffffff",.18);
+    [bg,mix(bg,a,.18),card,f,mix(f,card,.2),mix(card,f,.2),a,ink(a)].forEach((c,i)=>root.style.setProperty(VARS[i],c));
+    root.style.colorScheme = f==="#ffffff"?"dark":"light";
+  }
+  document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));
+  store.set("tema",s); store.set("warna",$("cbg").value+","+$("cacc").value); seed();
+}
+const pick = $("themes").firstElementChild;
+SKINS.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.dataset.s=k;b.textContent=n;b.onclick=()=>setSkin(k);$("themes").insertBefore(b,pick)});
+$("cbg").oninput=$("cacc").oninput=()=>setSkin("bebas");
+
+/* ---- Animasi latar: bentuknya mengikuti tema ---- */
+const cv=$("fx"), cx=cv.getContext("2d"), calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let parts=[];
+function seed(){parts=Array.from({length:innerWidth<600?28:55},()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*5,v:.2+Math.random(),p:Math.random()*7}));if(calm)draw(0)}
+function size(){cv.width=innerWidth;cv.height=innerHeight;if(calm)draw(0)}
+function draw(t){
+  const w=cv.width,h=cv.height,col=getComputedStyle(root).getPropertyValue("--acc").trim();
+  cx.clearRect(0,0,w,h);cx.fillStyle=cx.strokeStyle=col;
+  for(const p of parts){
+    const up = skin==="laut"||skin==="auto"||skin==="senja"||skin==="bebas", s=t/1000;
+    let y=p.y, x=p.x*w+Math.sin(s*p.v+p.p)*18;
+    if(skin==="sakura") y=(p.y+s*p.v*.04)%1; else if(up) y=((p.y-s*p.v*.025)%1+1)%1;
+    y*=h; cx.globalAlpha=.35; cx.beginPath();
+    if(skin==="sakura"){cx.ellipse(x,y,p.r*1.5,p.r*.8,s*p.v+p.p,0,7);cx.fill()}
+    else if(skin==="malam"){cx.globalAlpha=.2+.7*Math.abs(Math.sin(s*p.v+p.p));cx.arc(p.x*w,p.y*h,p.r*.4,0,7);cx.fill()}
+    else if(skin==="hutan"){y=p.y*h+Math.cos(s*p.v*.7+p.p)*30;cx.shadowColor=col;cx.shadowBlur=14;cx.globalAlpha=.15+.6*Math.abs(Math.sin(s+p.p));cx.arc(x,y,p.r*.5,0,7);cx.fill();cx.shadowBlur=0}
+    else if(skin==="laut"){cx.arc(x,y,p.r*1.4,0,7);cx.stroke()}
+    else{cx.globalAlpha=.22;cx.arc(x,y,p.r,0,7);cx.fill()}
+  }
+}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+addEventListener("resize",size);
+
+/* ---- Musik: melodi dibuat langsung di browser ---- */
+const TUNES={
+  hujan:{n:"Hujan Pelan",ms:520,w:"sine",s:[57,64,69,72,71,64,53,60,65,69,67,60]},
+  bintang:{n:"Kotak Musik Bintang",ms:330,w:"triangle",s:[72,76,79,84,79,76,74,77,81,86,81,77]},
+  pagi:{n:"Pagi Ceria",ms:240,w:"triangle",s:[60,64,67,69,67,64,62,65,69,71,69,65,67,71,74,72]},
+  rindu:{n:"Rindu",ms:600,w:"sine",s:[62,65,69,74,72,69,58,62,65,70,69,65]}
+};
+let ac, timer=null, current=null, own=null;
+function stop(){clearInterval(timer);timer=null;$("audio").pause();current=null;ui()}
+function ui(){$("player").classList.toggle("playing",!!current);$("play").textContent=current?"Jeda":"Putar";document.querySelectorAll("[data-tune]").forEach(b=>b.textContent=(b.dataset.tune===current?"Jeda ":"Putar ")+TUNES[b.dataset.tune].n)}
+function play(k){
+  stop();
+  if(k==="own"){if(!own)return;$("audio").play().then(()=>{current="own";ui()}).catch(()=>say("File lagu tidak bisa diputar. Coba file MP3."));return}
+  const T=TUNES[k];ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  let i=0;const note=()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=T.w;o.frequency.value=440*2**((T.s[i++%T.s.length]-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+T.ms/1000*2.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+T.ms/1000*2.6)};
+  note();timer=setInterval(note,T.ms);current=k;ui();
+}
+for(const k in TUNES){$("bgm").add(new Option(TUNES[k].n,k));$("song").add(new Option(TUNES[k].n,k))}
+$("song").add(new Option("Lagu pilihanku sendiri","custom"));$("song").add(new Option("Tanpa lagu","none"));
+$("play").onclick=()=>current?stop():play($("bgm").value);
+$("bgm").onchange=()=>{if(current)play($("bgm").value)};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;stop();if(own)URL.revokeObjectURL(own);own=URL.createObjectURL(f);$("audio").src=own;const o=$("bgm").querySelector('[value=own]')||$("bgm").appendChild(new Option("","own"));o.textContent=f.name;$("bgm").value="own";play("own")};
+$("song").onchange=()=>$("custom").hidden=$("song").value!=="custom";
+
+/* ---- Penyimpanan pesan ---- */
+let msgs=[], api, canDelete=false;
+const say=t=>$("status").textContent=t;
+function supa(){
+  const url=SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/pesan", h={apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+  const load=async()=>{try{const r=await fetch(url+"?select=untuk,isi,lagu,judul,tautan,waktu&order=waktu.desc&limit=100",{headers:h});if(!r.ok)throw 0;msgs=await r.json();render()}catch(e){say("Pesan belum bisa dimuat. Periksa koneksi atau pengaturan Supabase.")}};
+  load();setInterval(load,20000);
+  return {note:"Namamu tidak diminta dan tidak disimpan bersama pesan.",async add(m){const {waktu,...d}=m;const r=await fetch(url,{method:"POST",headers:{...h,Prefer:"return=minimal"},body:JSON.stringify(d)});if(!r.ok)throw 0;await load()}};
+}
+function local(){
+  try{msgs=JSON.parse(store.get("pesan"))||[]}catch(e){msgs=[]}
+  render();
+  return {note:"Mode contoh: pesan hanya tersimpan di perangkat ini dan belum terkirim ke orang lain.",async add(m){msgs=[m,...msgs];store.set("pesan",JSON.stringify(msgs));render()}};
+}
+async function init(){
+  if(SUPABASE_URL&&SUPABASE_ANON_KEY) return supa();
+  const db=window.claude?await window.claude.use("db"):null;
+  if(!db) return local();
+  const user=await window.claude.use("user");canDelete=!!(await user?.isOwner());
+  const col=db.collection("pesan");
+  col.orderBy("waktu","desc").limit(100).onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>say("Pesan belum bisa dimuat."));
+  return {note:"Namamu tidak disimpan bersama pesan. Pemilik halaman mungkin tetap bisa menebak pengirim dari waktu kunjungan. Hanya orang yang diberi izin menulis yang bisa mengirim.",add:m=>col.add(m),del:id=>col.doc(id).delete()};
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const seen=new Set();
+function render(){
+  const q=$("q").value.trim().toLowerCase(), show=msgs.filter(m=>String(m.untuk).toLowerCase().includes(q));
+  $("list").replaceChildren(...show.map(m=>{
+    const c=el("article","box msg"),key=m.id||m.waktu+m.isi;if(seen.has(key))c.style.animation="none";seen.add(key);
+    const d=new Date(m.waktu);
+    c.append(el("div","to","Untuk "+m.untuk),el("div","mut",isNaN(d)?"":d.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})),el("div","text",m.isi));
+    const r=el("div","row");
+    if(Object.hasOwn(TUNES,m.lagu)){const b=el("button");b.type="button";b.dataset.tune=m.lagu;b.onclick=()=>current===m.lagu?stop():play(m.lagu);r.append(b)}
+    else if(m.lagu==="custom"){if(/^https:\/\//i.test(m.tautan||"")){const a=el("a",null,"Dengarkan: "+(m.judul||"lagu pilihan"));a.href=m.tautan;a.target="_blank";a.rel="noopener noreferrer";r.append(a)}else if(m.judul)r.append(el("span","mut","Lagu: "+m.judul))}
+    if(canDelete&&m.id){const x=el("button",null,"Hapus");x.type="button";x.onclick=()=>{if(x.dataset.sure)api.del(m.id).catch(()=>say("Gagal menghapus."));else{x.dataset.sure=1;x.textContent="Yakin hapus?"}};r.append(x)}
+    c.append(r);return c;
+  }));
+  if(!show.length)$("list").append(el("div","box mut",q?"Belum ada pesan untuk nama itu.":"Belum ada pesan. Jadilah yang pertama menulis."));
+  ui();
+}
+$("q").oninput=render;
+$("text").oninput=()=>$("count").textContent=$("text").value.length+"/500";
+$("form").onsubmit=async e=>{
+  e.preventDefault();if(!api)return say("Sebentar, masih memuat.");
+  const m={untuk:$("to").value.trim(),isi:$("text").value.trim(),lagu:$("song").value,judul:"",tautan:"",waktu:new Date().toISOString()};
+  if(!m.untuk||!m.isi)return say("Isi nama penerima dan pesannya dulu.");
+  if(m.lagu==="custom"){m.judul=$("stitle").value.trim();m.tautan=$("surl").value.trim();if(!m.judul&&!m.tautan)return say("Isi judul atau tautan lagumu.");if(m.tautan&&!/^https:\/\//i.test(m.tautan))return say("Tautan harus diawali https://")}
+  $("send").disabled=true;say("Mengirim...");
+  try{await api.add(m);$("form").reset();$("custom").hidden=true;$("count").textContent="0/500";$("fly").classList.remove("go");void $("fly").getBoundingClientRect();$("fly").classList.add("go");say("Pesan terkirim.")}
+  catch(err){say("Pesan gagal dikirim. Kamu mungkin tidak punya izin menulis, atau koneksi terputus.")}
+  $("send").disabled=false;
+};
+
+const w=(store.get("warna")||"").split(",");if(w.length===2){$("cbg").value=w[0];$("cacc").value=w[1]}
+size();setSkin(SKINS.some(s=>s[0]===store.get("tema"))?store.get("tema"):"auto");
+if(!calm)requestAnimationFrame(loop);
+render();init().then(a=>{api=a;$("note").textContent=a.note});
+</script>
+
+</body></html>
